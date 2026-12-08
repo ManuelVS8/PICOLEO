@@ -197,6 +197,8 @@
   function bienvenida() {
     const sp = U.$('#splash');
     if (!sp) return;
+    let vista = false; try { vista = sessionStorage.getItem('picoleo-splash') === '1'; } catch (e) { /* sin sesión */ }
+    if (vista) { app.splashCerrado = true; sp.remove(); return; }
     document.body.classList.add('con-splash');
     const p = A.activo();
     const texto = saludoHora() + (p ? ', ' + p.nombre : '') + '! ' + L.uno(FRASES);
@@ -220,6 +222,7 @@
       sp.classList.add('fuera');
       document.body.classList.remove('con-splash');
       app.splashCerrado = true;
+      try { sessionStorage.setItem('picoleo-splash', '1'); } catch (e) { /* sin sesión */ }
       setTimeout(() => { sp.remove(); const m = U.$('#principal'); if (m) m.focus({ preventScroll: true }); }, 400);
     };
   }
@@ -241,9 +244,7 @@
     if (diag) { U.ir('diag'); const sp = U.$('#splash'); if (sp) sp.remove(); }
     else { U.pintar({ p: 'inicio', params: {} }); bienvenida(); }
     if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-      const habia = !!navigator.serviceWorker.controller;
-      // si llega una versión nueva mientras se ve la bienvenida, se recarga para estrenarla
-      navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia && !app.splashCerrado && !app._recargado) { app._recargado = true; location.reload(); } });
+      // la versión nueva se estrena en la siguiente apertura: nunca se recarga sola (reiniciaba la portada)
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* sin SW */ });
     }
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
