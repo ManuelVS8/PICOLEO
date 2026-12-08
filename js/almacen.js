@@ -18,7 +18,7 @@
   function base() {
     return {
       perfiles: [], activo: null, misTextos: [],
-      config: { pin: '', vozOnline: true, sonidos: true, felicitar: true, items: 8, vozPreferida: '' }
+      config: { pin: '', vozOnline: true, sonidos: true, felicitar: true, items: 8, vozPreferida: '', vozCortas: 'tilde' }
     };
   }
 

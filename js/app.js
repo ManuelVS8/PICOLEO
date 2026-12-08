@@ -172,7 +172,7 @@
 
   function aplicarVoz() {
     const cfg = A.config();
-    DX.voz.configurar({ online: cfg.vozOnline, preferida: cfg.vozPreferida || '', velocidad: A.ajustesLectura().velocidad });
+    DX.voz.configurar({ online: cfg.vozOnline, preferida: cfg.vozPreferida || '', modoCorto: cfg.vozCortas || 'tilde', velocidad: A.ajustesLectura().velocidad });
   }
   app.alTerminar = () => U.refrescarCabecera();
 

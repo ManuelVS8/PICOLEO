@@ -63,6 +63,7 @@
     if (o.velocidad) V.velocidad = o.velocidad;
     if (typeof o.online === 'boolean') V.online = o.online;
     if (typeof o.preferida === 'string') V.preferida = o.preferida;
+    if (typeof o.modoCorto === 'string') V.modoCorto = o.modoCorto;
     V.elegir();
   };
 
@@ -150,10 +151,35 @@
     });
   }
 
+  /* Las voces suelen deletrear las sílabas y palabras inventadas muy cortas ("fle" -> "efe, ele, e").
+     Se prepara el texto según el modo elegido en Ajustes (por defecto: tilde en la vocal, que fuerza leerlo como palabra). */
+  V.modoCorto = 'tilde';
+  V.preparar = function (texto, modo) {
+    modo = modo || V.modoCorto;
+    const t = String(texto).trim();
+    if (modo === 'normal' || !/^[a-záéíóúüñ]{2,5}$/i.test(t)) return String(texto);
+    if (modo === 'mayus') return t.charAt(0).toUpperCase() + t.slice(1) + '.';
+    if (modo === 'comillas') return '«' + t + '»';
+    // tilde: solo si es una sola sílaba sin tilde
+    if (/[áéíóú]/i.test(t)) return t;
+    const grupos = t.match(/[aeiouü]+/gi) || [];
+    if (grupos.length !== 1) return t;
+    const g = grupos[0], pos = t.toLowerCase().indexOf(g.toLowerCase());
+    let k = -1;
+    if (g.length === 1) k = 0;
+    else if (g.length === 2) { const f = [...g.toLowerCase()].map(c => 'aeo'.includes(c)); if (f[0] !== f[1]) k = f[0] ? 0 : 1; }
+    if (k < 0) return t;
+    const m = { a: 'á', e: 'é', i: 'í', o: 'ó', u: 'ú' };
+    const c = t[pos + k].toLowerCase();
+    if (!m[c]) return t;
+    return t.slice(0, pos + k) + m[c] + t.slice(pos + k + 1);
+  };
+
   /* Habla un texto. Devuelve una promesa que se resuelve al terminar. */
   V.hablar = async function (texto, o) {
     o = o || {};
     if (!texto) return false;
+    texto = o.crudo ? String(texto) : V.preparar(texto, o.modo);
     await V.iniciar();
     V.parar();
     const id = ++V._cola;

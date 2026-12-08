@@ -606,7 +606,8 @@
         <p class="estado-voz"><b>${U.esc(V.descripcion())}</b></p>
         ${V.disponibles && V.disponibles.length ? `<label class="campo"><span>Voz en español del dispositivo</span><select id="voz-sel">${V.disponibles.map(v => `<option value="${U.esc(v.name)}" ${V.voz && V.voz.name === v.name ? 'selected' : ''}>${U.esc(v.name)} (${U.esc(v.lang)})</option>`).join('')}</select></label>` : `<p class="nota aviso-nota">Este dispositivo no tiene voz en español. En los Chromebook se puede añadir desde la configuración de accesibilidad (texto a voz). Mientras tanto, la app usa una voz en línea de respaldo si hay internet.</p>`}
         <label class="check"><input type="checkbox" id="voz-online" ${cfg.vozOnline ? 'checked' : ''}> Usar voz en línea de respaldo si el dispositivo no tiene voz española</label>
-        <div class="fila-botones"><button class="btn" data-a="probar">🔊 Probar</button></div></div>
+        <label class="campo"><span>Cómo se leen las sílabas y palabras muy cortas (si suenan deletreadas, prueba otra opción)</span><select id="voz-cortas">${[['tilde', 'Con tilde (recomendada)'], ['mayus', 'Mayúscula y punto'], ['comillas', 'Entre comillas'], ['normal', 'Tal cual']].map(([k, t]) => `<option value="${k}" ${(cfg.vozCortas || 'tilde') === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <div class="fila-botones"><button class="btn" data-a="probar">🔊 Probar</button><button class="btn" data-a="probar-corta">🔊 Probar «fle», «bla», «tri»</button></div></div>
       <div class="panel"><h2>Juego</h2>
         <label class="check"><input type="checkbox" id="sonidos" ${cfg.sonidos ? 'checked' : ''}> Sonidos de acierto y error</label>
         <label class="check"><input type="checkbox" id="felicitar" ${cfg.felicitar ? 'checked' : ''}> Felicitar con la voz de vez en cuando</label>
@@ -621,6 +622,8 @@
     const sel = U.$('#voz-sel', cont);
     if (sel) sel.onchange = () => { cfg.vozPreferida = sel.value; A.guardar(); V.configurar({ preferida: sel.value }); };
     U.$('#voz-online', cont).onchange = ev => { cfg.vozOnline = ev.target.checked; A.guardar(); V.configurar({ online: cfg.vozOnline }); U.$('.estado-voz', cont).innerHTML = '<b>' + U.esc(V.descripcion()) + '</b>'; };
+    U.$('#voz-cortas', cont).onchange = ev => { cfg.vozCortas = ev.target.value; A.guardar(); V.configurar({ modoCorto: cfg.vozCortas }); };
+    U.$('[data-a="probar-corta"]', cont).onclick = () => V.silabear(['fle', 'bla', 'tri', 'dra'], 500);
     U.$('[data-a="probar"]', cont).onclick = () => V.hablar('Hola, soy la voz de Picoleo. ¡Vamos a leer!');
     U.$('#sonidos', cont).onchange = ev => { cfg.sonidos = ev.target.checked; A.guardar(); };
     U.$('#felicitar', cont).onchange = ev => { cfg.felicitar = ev.target.checked; A.guardar(); };
