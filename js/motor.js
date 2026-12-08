@@ -170,9 +170,14 @@
       marcar(alPrimero ? 'ok' : 'medio');
       ses.detalle.push({ ok: alPrimero, t: Date.now() - ses.tItem, p: it.palabra || '' });
       const cfg = DX.A.config();
-      if (cfg.felicitar && alPrimero && L.azar() < 0.35) DX.voz.hablar(L.uno(['¡Muy bien!', '¡Genial!', '¡Eso es!', '¡Bravo!', '¡Fenomenal!', '¡Lo has conseguido!']));
       ses.i++;
-      setTimeout(siguiente, opc.espera || 900);
+      // la felicitación (de vez en cuando) se dice entera y solo después pasa a la siguiente palabra
+      if (cfg.felicitar && alPrimero && L.azar() < 0.35) {
+        const frase = L.uno(['¡Muy bien!', '¡Genial!', '¡Eso es!', '¡Bravo!', '¡Fenomenal!', '¡Lo has conseguido!', '¡Sigue así!']);
+        let ya = false; const pasa = () => { if (!ya) { ya = true; setTimeout(siguiente, 250); } };
+        try { Promise.resolve(DX.voz.hablar(frase)).then(pasa, pasa); } catch (e) { pasa(); }
+        setTimeout(pasa, 2500);
+      } else setTimeout(siguiente, opc.espera || 900);
       return 'ok';
     }
     ses.intento++;
@@ -299,10 +304,8 @@
           b.classList.add('mal'); b.disabled = true;
           if (r === 'solucion') {
             U.$$('.opcion', grid).forEach((x, k) => { x.disabled = true; if (it.opciones[k].ok) x.classList.add('solucion'); });
-            if (it.trasFallo) DX.voz.hablar(it.trasFallo);
           }
         }
-        if (o.ok && it.trasAcierto) DX.voz.hablar(it.trasAcierto);
       };
       grid.appendChild(b);
     });
@@ -355,7 +358,7 @@
       const sol = it.solucion.join(it.unir == null ? '' : it.unir);
       const ok = it.validar ? it.validar(r) : r === sol;
       const res = responder(ok);
-      if (ok) { resp.classList.add('bien'); U.$$('button', zona).forEach(b => b.disabled = true); if (it.trasAcierto) DX.voz.hablar(it.trasAcierto); }
+      if (ok) { resp.classList.add('bien'); U.$$('button', zona).forEach(b => b.disabled = true); }
       else if (res === 'reintentar') { resp.classList.add('mal'); setTimeout(() => { resp.classList.remove('mal'); elegido.length = 0; pinta(); }, 700); }
       else { resp.classList.add('mal'); resp.innerHTML = `<span class="solucion-txt">${U.esc(sol)}</span>`; U.$$('button', zona).forEach(b => b.disabled = true); }
     };
@@ -459,7 +462,7 @@
       const r = puestas.map(p => p.t).join('');
       const ok = r === sol.join('');
       const res = responder(ok);
-      if (ok) { huecos.classList.add('bien'); U.$$('button', zona).forEach(b => b.disabled = true); if (it.trasAcierto) DX.voz.hablar(it.trasAcierto); }
+      if (ok) { huecos.classList.add('bien'); U.$$('button', zona).forEach(b => b.disabled = true); }
       else if (res === 'reintentar') { huecos.classList.add('mal'); setTimeout(() => { huecos.classList.remove('mal'); puestas.length = 0; pinta(); }, 700); }
       else { huecos.innerHTML = `<span class="solucion-txt">${U.esc(sol.join(''))}</span>`; U.$$('button', zona).forEach(b => b.disabled = true); }
     };
