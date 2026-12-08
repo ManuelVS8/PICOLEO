@@ -12,6 +12,7 @@
   const LETRAS_FOCO = ['b', 'd', 'p', 'q', 'm', 'n', 'u', 'f', 't', 'l', 'r', 'rr', 's', 'z', 'c', 'g', 'j', 'll', 'y', 'ch', 'ñ', 'h', 'v'];
   const fecha = t => new Date(t).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' });
   const barraTit = (t, extra) => `<div class="barra-tit"><button class="btn-icono" data-a="atras" aria-label="Volver">←</button><h1>${U.esc(t)}</h1>${extra || ''}</div>`;
+  const ESTR = n => '★'.repeat(n) + '☆'.repeat(3 - n);
   const conAtras = c => { const b = U.$('[data-a="atras"]', c); if (b) b.onclick = () => U.atras(); };
 
   /* =================== Zona del especialista =================== */
@@ -201,6 +202,14 @@
     uni: 'Unión de palabras', fra: 'Fragmentación', sil: 'Lectura silabeante', rep: 'Repetición / vacilación', rec: 'Rectificación', ace: 'Acentuación / entonación', adiv: 'Adivinación (lee otra palabra)'
   };
 
+  function tablaPorActividad(p) {
+    const filas = Object.values(A.porActividad(p)).filter(x => M.porId[x.act]).sort((a, b) => a.pct - b.pct || b.n - a.n);
+    if (!filas.length) return '<p class="nota">Sin actividades todavía.</p>';
+    return `<div class="tabla-env"><table class="tabla"><thead><tr><th>Actividad</th><th>Veces</th><th>Acierto medio</th><th>Mejor</th><th>Nivel</th></tr></thead><tbody>
+      ${filas.map(x => `<tr><td>${U.esc(M.porId[x.act].nombre)}</td><td>${x.n}</td><td>${x.pct} %${x.n >= 2 && x.pct < 60 ? ' <b class="aviso-baja" title="Le cuesta">●</b>' : ''}</td><td>${ESTR(x.mejor)}</td><td>${x.niv}</td></tr>`).join('')}</tbody></table></div>
+      <p class="nota">Acierto medio = respuestas a la primera. El punto marca las actividades con 2 o más sesiones y menos de un 60 %. Es orientativo: no diagnostica.</p>`;
+  }
+
   function tabEvolucion(c, p) {
     const res = resumenBloques(p);
     const flu = p.fluidez.filter(f => f.tipo === 'texto');
@@ -222,6 +231,7 @@
         ${linea(flu.map(f => f.pcpm), flu.map(f => fecha(f.fecha)), 220, ref)}
         ${ref ? `<p class="nota">Línea naranja: referencia orientativa de ${p.curso}.º (Ripoll, Tapia y Aguado, 2020). Lo importante es la tendencia del propio alumno.</p>` : '<p class="nota">Indica su curso en el perfil para ver la referencia orientativa.</p>'}</div>
       ${lis.length ? `<div class="panel"><h2>Listas de un minuto</h2>${linea(lis.map(f => f.pcpm), lis.map(f => (f.sub === 'pseudo' ? 'ps ' : '') + fecha(f.fecha)), 200)}<p class="nota">«ps» = pseudopalabras.</p></div>` : ''}
+      <div class="panel"><h2>Por actividad <small class="nota">(donde menos acierta, primero)</small></h2>${tablaPorActividad(p)}</div>
       <div class="panel"><h2>Últimas actividades</h2><div class="tabla-env"><table class="tabla"><thead><tr><th>Fecha</th><th>Actividad</th><th>Nivel</th><th>Aciertos</th></tr></thead><tbody>
         ${ult.map(r => `<tr><td>${fecha(r.fecha)}</td><td>${U.esc((M.porId[r.act] || {}).nombre || r.act)}</td><td>${r.niv}</td><td>${r.ac}/${r.tot}</td></tr>`).join('') || '<tr><td colspan="4">Sin actividades todavía.</td></tr>'}</tbody></table></div></div>
       <div class="panel"><h2>Palabras en repaso</h2>${repaso.length ? `<p>${repaso.map(([w, e]) => `<span class="chip">${U.esc(w)} ×${e.n}</span>`).join(' ')}</p>` : '<p class="nota">Ninguna: ¡todo superado!</p>'}</div>
@@ -651,13 +661,29 @@
     conAtras(cont);
   });
 
-  /* =================== Álbum de pegatinas =================== */
+  /* =================== Mis trofeos (estrellas, pegatinas y juegos probados) =================== */
   U.pantalla('album', cont => {
     const p = A.activo();
     const tiene = p ? p.pegatinas : [];
-    cont.innerHTML = `<div class="pantalla-std">${barraTit('Mi álbum')}
-      <p>Tienes <b>${p ? p.estrellas : 0} estrellas</b>. Cada 10 estrellas consigues una pegatina nueva.</p>
-      <div class="album">${A.PEGATINAS.map((e, i) => `<div class="hueco-peg ${i < tiene.length ? '' : 'vacio'}">${i < tiene.length ? e : '?'}</div>`).join('')}</div></div>`;
+    const est = p ? p.estrellas : 0;
+    const falta = 10 - (est % 10);
+    const porAct = A.porActividad(p);
+    const bloques = M.BLOQUES.map(b => {
+      const acts = M.deBloque(b.id).filter(a => !a.oculta);
+      const hechas = acts.filter(a => porAct[a.id]).length;
+      const filas = acts.map(a => {
+        const x = porAct[a.id];
+        return `<li class="${x ? 'hecho' : ''}"><span class="tr-n">${U.esc(a.nombre)}</span><span class="tr-e" aria-label="${x ? x.mejor + ' de 3 estrellas' : 'sin probar'}">${ESTR(x ? x.mejor : 0)}</span></li>`;
+      }).join('');
+      return `<details class="panel tr-bloque" style="--bc:${b.color}"><summary><b>${U.esc(b.nombre)}</b><small>${hechas} de ${acts.length} probados</small></summary><ul class="tr-lista">${filas}</ul></details>`;
+    }).join('');
+    cont.innerHTML = `<div class="pantalla-std">${barraTit('Mis trofeos')}
+      ${p ? '' : '<p class="nota">Elige un alumno para guardar sus estrellas.</p>'}
+      <div class="panel tr-cab"><div class="tr-total"><b>${est}</b><span>estrellas</span></div>
+        <div class="tr-prox"><div class="tr-barra"><i style="width:${(est % 10) * 10}%"></i></div><small>${falta === 10 && est > 0 ? '¡Pegatina nueva conseguida!' : `Te ${falta === 1 ? 'falta 1 estrella' : 'faltan ' + falta + ' estrellas'} para la próxima pegatina`}</small></div></div>
+      <div class="panel"><h2>Mis pegatinas <small class="nota">(${tiene.length})</small></h2>
+        <div class="album">${A.PEGATINAS.slice(0, Math.max(10, Math.ceil((tiene.length + 1) / 5) * 5)).map((e, i) => `<div class="hueco-peg ${i < tiene.length ? '' : 'vacio'}">${i < tiene.length ? e : '?'}</div>`).join('')}</div></div>
+      <h2 class="tr-tit">Mis juegos</h2>${bloques}</div>`;
     conAtras(cont);
   });
 

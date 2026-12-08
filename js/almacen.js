@@ -77,6 +77,19 @@
     if (p.resultados.length > 3000) p.resultados.splice(0, p.resultados.length - 3000);
     A.guardar();
   };
+  /* Estrellas de una sesión (las antiguas no la guardaban: se calcula igual que al terminar) */
+  A.estrellasDe = r => r.est || (() => { const c = r.tot ? Math.round(100 * r.ac / r.tot) : 0; return c >= 90 ? 3 : c >= 70 ? 2 : 1; })();
+  /* Resumen por actividad: veces, mejores estrellas, % medio de aciertos a la primera y última vez */
+  A.porActividad = function (p) {
+    const m = {};
+    (p ? p.resultados : []).forEach(r => {
+      const x = m[r.act] || (m[r.act] = { act: r.act, bloque: r.bloque, n: 0, mejor: 0, ac: 0, tot: 0, ult: 0, niv: 1 });
+      x.n++; x.mejor = Math.max(x.mejor, A.estrellasDe(r)); x.ac += r.ac; x.tot += r.tot;
+      if (r.fecha >= x.ult) { x.ult = r.fecha; x.niv = r.niv; }
+    });
+    Object.values(m).forEach(x => { x.pct = x.tot ? Math.round(100 * x.ac / x.tot) : 0; });
+    return m;
+  };
   A.nivel = function (act) { const p = A.activo(); return (p && p.niveles[act]) || 1; };
   A.fijarNivel = function (act, n) { const p = A.activo(); if (!p) return; p.niveles[act] = n; A.guardar(); };
 

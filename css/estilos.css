@@ -698,3 +698,30 @@ body[data-pantalla="inicio"] .pie, body[data-pantalla="bloque"] .pie, body[data-
 .cabecera .btn-icono { box-shadow: none !important; }
 .actividad .fav, .actividad .nivel-ins { white-space: nowrap; }
 .actividad > span:last-of-type { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+
+
+/* Mis trofeos */
+.pa-estr span { font-weight: 600; margin-left: 4px; }
+.tr-cab { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.tr-total { display: flex; flex-direction: column; align-items: center; min-width: 84px; }
+.tr-total b { font-size: 2.6rem; line-height: 1; color: var(--azul-osc); }
+.tr-total span { color: var(--suave); font-size: .9rem; }
+.tr-prox { flex: 1 1 200px; }
+.tr-barra { height: 14px; border-radius: 99px; background: var(--linea); overflow: hidden; }
+.tr-barra i { display: block; height: 100%; background: var(--marcador, #FFC400); border-radius: 99px; }
+.tr-prox small { display: block; margin-top: 6px; color: var(--suave); }
+.tr-tit { margin: 18px 0 8px; }
+.tr-bloque { padding: 0; margin-bottom: 10px; }
+.tr-bloque summary { cursor: pointer; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; list-style: none; min-height: 48px; }
+.tr-bloque summary::-webkit-details-marker { display: none; }
+.tr-bloque summary small { color: var(--suave); }
+.tr-lista { list-style: none; margin: 0; padding: 0 16px 10px; }
+.tr-lista li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--linea); color: var(--suave); }
+.tr-lista li.hecho { color: var(--tinta); }
+.tr-e { color: #D9A400; letter-spacing: 2px; white-space: nowrap; }
+.tr-lista li:not(.hecho) .tr-e { color: var(--linea-2); }
+.aviso-baja { color: #C0392B; }
+.pa-estr { white-space: nowrap; flex: 0 0 auto; padding: 8px 14px; }
+.pa-chip { min-width: 0; flex: 0 1 auto; }
+.pa-chip:not(.ini) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .pa-estr span { display: none; } }

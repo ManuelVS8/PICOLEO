@@ -58,7 +58,7 @@
       const mes = new Date(); mes.setDate(1); mes.setHours(0, 0, 0, 0);
       const nMes = p.resultados.filter(r => r.fecha >= +mes).length;
       const linea = [p.curso ? p.curso + '.º de Primaria' : '', nMes === 1 ? '1 actividad este mes' : nMes + ' actividades este mes'].filter(Boolean).join(', ');
-      cabeza = `<div class="pa-top"><button class="pa-chip" data-a="cambiar"><span class="ini">${U.esc(iniciales(p.nombre))}</span>${U.esc(p.nombre)} ▾</button><button class="pa-estr" data-a="album"><b>★</b> ${p.estrellas}</button></div>
+      cabeza = `<div class="pa-top"><button class="pa-chip" data-a="cambiar"><span class="ini">${U.esc(iniciales(p.nombre))}</span>${U.esc(p.nombre)} ▾</button><button class="pa-estr" data-a="album"><b>★</b> ${p.estrellas} <span>Mis trofeos</span></button></div>
         <div class="pa-hola">${pico}<div class="burbuja">¡Hola, ${U.esc(p.nombre.split(' ')[0])}! ${L.uno(HOLA)}</div></div>
         ${favs.length
           ? `<div class="pa-sesion"><span><b>Sesión de hoy</b><small>${favs.length === 1 ? '1 juego preparado' : favs.length + ' juegos preparados'}</small></span><button class="btn mar" data-a="sesion">¡Vamos!</button></div>`

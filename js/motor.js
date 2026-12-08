@@ -208,7 +208,7 @@
     const pct = Math.round(100 * ses.aciertos / hechos);
     const estrellas = pct >= 90 ? 3 : pct >= 70 ? 2 : 1;
     const seg = Math.round((Date.now() - ses.inicio) / 1000);
-    DX.A.registrar({ act: ses.act.id, bloque: ses.act.bloque, niv: ses.nivel, ac: ses.aciertos, tot: hechos, seg, texto: ses.texto ? ses.texto.id : undefined });
+    DX.A.registrar({ act: ses.act.id, bloque: ses.act.bloque, niv: ses.nivel, ac: ses.aciertos, tot: hechos, est: estrellas, seg, texto: ses.texto ? ses.texto.id : undefined });
     const nuevas = DX.A.sumarEstrellas(estrellas);
     U.sonido('fin');
     let consejo = '';
