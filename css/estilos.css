@@ -597,7 +597,8 @@ body[data-pantalla="bloque"] .btn, body[data-pantalla="jugar"] .btn:not(.primari
 .panel-inicio { position: relative; z-index: 1; }
 .pa-lat { background: rgba(255, 255, 255, .94); border: 0; border-radius: 26px; margin: 18px 0 18px 18px; align-self: start; box-shadow: 0 6px 0 var(--sombra-b); }
 .pa-main { padding-top: 18px; }
-.pa-top { display: none; align-items: center; gap: 10px; margin-bottom: 8px; }
+.pa-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.pa-top .pa-chip { display: none; }
 .pa-chip { display: flex; align-items: center; gap: 8px; background: #fff; border: 0; border-radius: 99px; padding: 5px 14px 5px 5px; font-weight: 700; box-shadow: 0 4px 0 var(--sombra-b); color: var(--tinta); }
 .pa-chip .ini { width: 32px; height: 32px; font-size: .78rem; background: var(--marcador); }
 .pa-estr { margin-left: auto; background: #fff; border: 0; border-radius: 99px; padding: 8px 16px; font-weight: 800; box-shadow: 0 4px 0 var(--sombra-b); color: var(--tinta); }
@@ -673,7 +674,7 @@ body[data-pantalla="jugar"] .juego-cab { background: #fff; border-radius: 22px; 
 
 @media (max-width: 860px) {
   .pa-lat { display: none; }
-  .pa-top { display: flex; }
+  .pa-top .pa-chip { display: flex; }
   .pa-main { padding-top: 14px; }
   .pa-hola .pico { width: 80px; height: 80px; }
   .pa-hola .burbuja { font-size: 1.02rem; margin-bottom: 14px; }
