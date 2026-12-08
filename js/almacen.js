@@ -111,8 +111,9 @@
     return Object.keys(p.errores).sort((a, b) => p.errores[b].n - p.errores[a].n);
   };
 
+  A.libres = 0; // estrellas de la práctica libre: solo viven en esta sesión
   A.sumarEstrellas = function (n) {
-    const p = A.activo(); if (!p) return [];
+    const p = A.activo(); if (!p) { A.libres += n; return []; }
     const antes = Math.floor(p.estrellas / 10);
     p.estrellas += n;
     const despues = Math.floor(p.estrellas / 10);

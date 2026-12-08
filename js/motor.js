@@ -221,6 +221,7 @@
         <div class="final-estrellas">${[1, 2, 3].map(k => `<span class="estrella ${k <= estrellas ? 'on' : ''}">★</span>`).join('')}</div>
         <h2>${pct >= 90 ? '¡Extraordinario!' : pct >= 70 ? '¡Muy bien!' : '¡Buen trabajo!'}</h2>
         <p class="final-datos">${ses.aciertos} de ${hechos} a la primera, en ${Math.floor(seg / 60)} min ${seg % 60} s</p>
+        ${!DX.A.activo() ? `<div class="aviso-libre"><p>Llevas <b>★ ${DX.A.libres}</b> en esta sesión. Si cierras la app, se pierden.</p><button class="btn" data-f="guardar">Crear mi perfil para guardarlas</button></div>` : ''}
         ${nuevas.length ? `<div class="pegatina-nueva">Nueva pegatina ${nuevas.map(e => U.emo(e, 'grande')).join(' ')}</div>` : ''}
         ${consejo === 'subir' ? `<p class="consejo">Lo dominas. Puedes pasar al <b>nivel ${ses.nivel + 1}</b>.</p>` : ''}
         ${consejo === 'bajar' ? `<p class="consejo">Vamos a practicar un poco más en el <b>nivel ${ses.nivel - 1}</b>.</p>` : ''}
@@ -240,6 +241,7 @@
       if (f === 'subir') M.iniciar(ses.cont, act.id, niv + 1);
       else if (f === 'bajar') M.iniciar(ses.cont, act.id, niv - 1);
       else if (f === 'otra') M.iniciar(ses.cont, act.id, consejo === 'subir' ? niv : niv);
+      else if (f === 'guardar') DX.app.guardarLibres();
       else if (f === 'cola') { const sig = cola.shift(); U.ir('jugar', { act: sig, cola }, true); }
       else U.atras();
     });

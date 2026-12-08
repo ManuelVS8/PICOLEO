@@ -726,3 +726,6 @@ body[data-pantalla="inicio"] .pie, body[data-pantalla="bloque"] .pie, body[data-
 .pa-chip { min-width: 0; flex: 0 1 auto; }
 .pa-chip:not(.ini) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 380px) { .pa-estr span { display: none; } }
+
+.aviso-libre { background: #FFF6DB; border-radius: 18px; padding: 10px 14px; margin: 12px auto 0; max-width: 420px; }
+.aviso-libre p { margin: 0 0 8px; }

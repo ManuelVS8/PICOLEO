@@ -37,10 +37,18 @@
     if (id) A.activar(id); else A.salirPerfil();
     U.refrescarCabecera(); aplicarVoz(); U.ir('inicio', {}, true);
   }
-  function nuevoAlumno() { puertaEspecialista(() => DX.crearPerfil().then(n => { if (n) elegirAlumno(n.id); })); }
+  function nuevoAlumno(conLibres) {
+    puertaEspecialista(() => DX.crearPerfil().then(n => {
+      if (!n) return;
+      A.activar(n.id);
+      if (conLibres && A.libres) { A.sumarEstrellas(A.libres); A.libres = 0; }
+      elegirAlumno(n.id);
+    }));
+  }
+  app.guardarLibres = () => nuevoAlumno(true);
   function enlazarAlumnos(raiz, alElegir) {
     U.$$('[data-p]', raiz).forEach(b => b.onclick = () => { if (alElegir) alElegir(); elegirAlumno(b.dataset.p); });
-    U.$$('[data-a="nuevo"]', raiz).forEach(b => b.onclick = () => { if (alElegir) alElegir(); nuevoAlumno(); });
+    U.$$('[data-a="nuevo"]', raiz).forEach(b => b.onclick = () => { if (alElegir) alElegir(); nuevoAlumno(false); });
     U.$$('[data-a="libre"]', raiz).forEach(b => b.onclick = () => { if (alElegir) alElegir(); elegirAlumno(null); });
   }
 
@@ -65,7 +73,7 @@
           : `<div class="pa-sesion"><span><b>Sin sesión preparada</b><small>El especialista elige sus juegos en la ficha</small></span><button class="btn mar" data-a="preparar">Preparar</button></div>`}
         <div class="pa-ficha"><span class="pa-datos">${U.esc(linea)}</span><button class="enlace" data-a="ficha">Ficha del alumno</button>${p.plan.letras && p.plan.letras.length ? `<span class="pa-foco">Insistir en ${p.plan.letras.map(l => `<span class="chip">${U.esc(l)}</span>`).join('')}</span>` : ''}</div>`;
     } else {
-      cabeza = `<div class="pa-hola">${pico}<div class="burbuja">${hay ? '¡Hola! Elige quién va a jugar, o prueba un juego sin guardar nada.' : '¡Hola! Añade a tu primer alumno para guardar su progreso. También puedes probar sin guardar.'}</div></div>
+      cabeza = `${A.libres ? `<div class="pa-top"><span class="pa-estr"><b>★</b> ${A.libres} <span>en esta sesión</span></span></div>` : ''}<div class="pa-hola">${pico}<div class="burbuja">${hay ? '¡Hola! Elige quién va a jugar, o prueba un juego sin guardar nada.' : '¡Hola! Añade a tu primer alumno para guardar su progreso. También puedes probar sin guardar.'}</div></div>
         <div class="pa-sesion"><span><b>${hay ? 'Práctica libre' : 'Primer alumno'}</b><small>${hay ? 'No se guarda lo que se juegue' : 'Basta un nombre o un alias'}</small></span><button class="btn mar" data-a="${hay ? 'cambiar' : 'nuevo'}">${hay ? 'Elegir alumno' : 'Añadir alumno'}</button></div>`;
     }
     const areas = M.BLOQUES.map(b => {
@@ -87,7 +95,7 @@
     enlazarBloques(cont);
     enlazarAlumnos(U.$('.pa-lat', cont));
     const on = (sel, fn) => U.$$(sel, cont).forEach(b => b.onclick = fn);
-    on('.pa-main [data-a="nuevo"]', nuevoAlumno);
+    on('.pa-main [data-a="nuevo"]', () => nuevoAlumno(false));
     on('[data-a="sesion"]', () => iniciarSesion(favs));
     on('[data-a="preparar"]', () => puertaEspecialista(() => U.ir('perfil', { tab: 'plan' })));
     on('[data-a="ficha"]', () => puertaEspecialista(() => U.ir('perfil', { tab: 'plan' })));
